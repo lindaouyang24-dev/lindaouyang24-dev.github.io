@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesla sign-in callback</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 40rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.4;
+    }
+    textarea {
+      width: 100%;
+      min-height: 8rem;
+      box-sizing: border-box;
+      font-family: ui-monospace, monospace;
+      font-size: 0.95rem;
+      padding: 0.75rem;
+    }
+    button {
+      margin-top: 0.75rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tesla sign-in</h1>
+  <p id="status">No authorization code or error was returned.</p>
+  <label for="result">Result</label>
+  <textarea id="result" readonly spellcheck="false"></textarea>
+  <div>
+    <button type="button" id="copy" disabled>Copy</button>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var error = params.get("error");
+      var errorDescription = params.get("error_description");
+      var code = params.get("code");
+      var statusEl = document.getElementById("status");
+      var resultEl = document.getElementById("result");
+      var copyBtn = document.getElementById("copy");
+      var labelEl = document.querySelector('label[for="result"]');
+      var value = "";
+
+      if (error) {
+        value = errorDescription ? error + ": " + errorDescription : error;
+        statusEl.textContent = "Tesla returned an error.";
+        labelEl.textContent = "Error";
+      } else if (code) {
+        value = code;
+        statusEl.textContent = "Copy this authorization code.";
+        labelEl.textContent = "Authorization code";
+      }
+
+      resultEl.value = value;
+      copyBtn.disabled = !value;
+
+      copyBtn.addEventListener("click", function () {
+        if (!value) {
+          return;
+        }
+
+        function markCopied() {
+          copyBtn.textContent = "Copied";
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(markCopied, function () {
+            resultEl.focus();
+            resultEl.select();
+            document.execCommand("copy");
+            markCopied();
+          });
+        } else {
+          resultEl.focus();
+          resultEl.select();
+          document.execCommand("copy");
+          markCopied();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
